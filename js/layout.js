@@ -2,7 +2,6 @@
 const LOGO_PRIMARY = "https://raw.githubusercontent.com/pealcala/MaticesVenezolanos/main/assets/logo-matices.png?v=3";
 
 function getBasePath() {
-  // Detecta si la página actual está dentro de la subcarpeta /eventos/
   return window.location.pathname.includes("/eventos/") ? "../" : "";
 }
 
@@ -79,13 +78,11 @@ function initLayout(activePageId, taglineText = "Repertorio Musical") {
     `;
   }
 
-  // Configurar todas las imágenes de logo presentes en la página
   ["sidebarLogo", "heroLogo", "aboutLogo"].forEach(id => {
     const img = document.getElementById(id);
     if (img) applyLogoFallback(img);
   });
 
-  // Configurar botón hamburguesa del menú lateral
   const toggleBtn = document.getElementById("toggleSidebarBtn");
   if (toggleBtn && sidebarEl) {
     toggleBtn.addEventListener("click", () => {
@@ -95,6 +92,51 @@ function initLayout(activePageId, taglineText = "Repertorio Musical") {
         sidebarEl.classList.toggle("collapsed");
       }
     });
+  }
+
+  // Inyectar botón de Expandir a Pantalla Completa en el Modal si existe
+  setupModalFullscreenButton();
+
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+}
+
+function setupModalFullscreenButton() {
+  const modalHeader = document.querySelector(".modal-header");
+  const closeBtn = modalHeader ? modalHeader.querySelector(".modal-close-btn") : null;
+
+  if (modalHeader && closeBtn && !document.getElementById("modalFullscreenBtn")) {
+    const actionsWrapper = document.createElement("div");
+    actionsWrapper.className = "modal-header-actions";
+
+    const fsBtn = document.createElement("button");
+    fsBtn.type = "button";
+    fsBtn.id = "modalFullscreenBtn";
+    fsBtn.className = "modal-close-btn";
+    fsBtn.title = "Expandir a pantalla completa";
+    fsBtn.innerHTML = `<i data-lucide="maximize-2" style="width:18px;height:18px;"></i>`;
+    fsBtn.onclick = toggleModalFullscreen;
+
+    modalHeader.insertBefore(actionsWrapper, closeBtn);
+    actionsWrapper.appendChild(fsBtn);
+    actionsWrapper.appendChild(closeBtn);
+  }
+}
+
+function toggleModalFullscreen() {
+  const overlay = document.getElementById("lyricsModal");
+  const fsBtn = document.getElementById("modalFullscreenBtn");
+  if (!overlay || !fsBtn) return;
+
+  const isFullscreen = overlay.classList.toggle("fullscreen");
+
+  if (isFullscreen) {
+    fsBtn.title = "Salir de pantalla completa";
+    fsBtn.innerHTML = `<i data-lucide="minimize-2" style="width:18px;height:18px;"></i>`;
+  } else {
+    fsBtn.title = "Expandir a pantalla completa";
+    fsBtn.innerHTML = `<i data-lucide="maximize-2" style="width:18px;height:18px;"></i>`;
   }
 
   if (window.lucide) {
@@ -120,7 +162,16 @@ let currentFontSize = 1.12;
 function closeLyricsModal() {
   stopAutoScroll();
   const modal = document.getElementById("lyricsModal");
-  if (modal) modal.classList.remove("open");
+  if (modal) {
+    modal.classList.remove("open");
+    modal.classList.remove("fullscreen");
+    const fsBtn = document.getElementById("modalFullscreenBtn");
+    if (fsBtn) {
+      fsBtn.title = "Expandir a pantalla completa";
+      fsBtn.innerHTML = `<i data-lucide="maximize-2" style="width:18px;height:18px;"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+  }
 }
 
 function changeFontSize(delta) {
